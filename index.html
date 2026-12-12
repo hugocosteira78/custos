@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Custos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Custos do mês</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeef);--mut:light-dark(#5b6168,#9aa7aa);
+--rule:light-dark(#e4e7ea,#22303a);--soft:light-dark(#f3f6f7,#13201f);--teal:light-dark(#0b5d63,#5fc2c8);
+--hd:light-dark(#0b5d63,#0b3f43);--tealbg:light-dark(#eaf4f4,#102a2c);--red:light-dark(#b3261e,#ff8a80);--amber:light-dark(#8a5a00,#f2c46d);
+--field:light-dark(#ffffff,#0f1b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.strip b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px}
+header{background:var(--hd);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 6px}
+h1{font-size:clamp(22px,4vw,36px);white-space:nowrap}
+.nav{display:flex;align-items:center;gap:2px}
+.nav button{background:none;border:0;border-radius:8px;min-width:40px;height:40px;color:#fff;font-size:22px}
+.nav button:hover{background:rgba(255,255,255,.16)}
+#mes{font-size:15px;font-weight:600;text-align:center;white-space:nowrap}
+@media(max-width:420px){#hoje{display:none}}
+#hoje{font-size:13px!important;border:1px solid rgba(255,255,255,.4)!important;height:30px!important;padding:0 10px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;padding:4px 0 12px}
+.strip span{display:block;font-size:13px;opacity:.8}
+.strip b{font-size:clamp(17px,2.6vw,26px);white-space:nowrap}
+@media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}}
+.tabs{display:none;gap:4px;padding:8px 0 0;position:sticky;top:0;background:var(--bg);z-index:3}
+.tabs button{flex:1;border:0;background:var(--soft);border-radius:10px;padding:7px 8px;text-align:left;line-height:1.25}
+.tabs button b{display:block;font-weight:600;font-size:14px}
+.tabs button span{font-size:13px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--teal);color:#fff}
+.tabs button[aria-selected=true] span{color:#fff;opacity:.85}
+:root[data-theme=dark] .tabs button[aria-selected=true]{color:#0d1416}
+#aviso{display:none;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+#aviso.on{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:16px 0 8px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding-top:8px}.tabs{display:flex}.bloco:not(.ativo){display:none}.bh h2{display:none}}
+.bloco{border-top:2px solid var(--ink);padding-top:10px}
+@media(max-width:900px){.bloco{border-top:0;padding-top:0}}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
+h2{font-size:26px}
+.sal{display:flex;align-items:center;gap:8px;flex:1 1 220px;padding:4px 4px 4px 12px;background:var(--soft);border-radius:10px}
+.sal label{font-weight:600;font-size:14px}
+.sal small{color:var(--mut);font-size:13px;flex:1;text-align:right}
+.sal input{width:7.5em;text-align:right;font-weight:600}
+.rec{color:var(--mut);font-size:13px}
+.rec b{color:var(--ink);font-weight:600}
+h3{font-size:13px;font-weight:600;margin:14px 0 2px;display:flex;align-items:center;gap:8px;color:var(--mut)}
+h3 .tt{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+.add{border:0;background:var(--tealbg);color:var(--teal);border-radius:8px;width:34px;height:30px;font-size:20px;line-height:1}
+.add:hover{background:var(--teal);color:#fff}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 6.6em 30px;column-gap:4px;align-items:center;padding:2px 0;border-bottom:1px solid var(--rule)}
+.row .meta{grid-column:2/5;display:flex;align-items:center;gap:8px;margin:-4px 0 2px;font-size:13px;color:var(--mut)}
+.row.pago{background:var(--tealbg)}
+.row.pago .nome{text-decoration:line-through;text-decoration-color:var(--teal);color:var(--mut)}
+.st.venc{color:var(--red);font-weight:600}.st.logo{color:var(--amber);font-weight:600}.st.ok{color:var(--teal)}
+.ck{display:grid;place-items:center;height:38px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--teal);cursor:pointer;margin:0}
+input.f{width:100%;height:36px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:16px}
+input.f:hover{border-color:var(--rule)}
+input.f:focus{border-color:var(--teal);background:var(--field);outline:none}
+.valor{text-align:right;font-variant-numeric:tabular-nums}
+input.vc{width:auto;height:26px;padding:0 4px;font-size:13px;color:var(--mut);margin-left:-4px}
+.row.semdata .vc{display:none}
+.pd{border:0;background:none;color:var(--teal);font-size:13px;padding:0;min-height:26px}
+.row:not(.semdata) .pd,.row.pago .pd{display:none}
+.row.pago.semdata .meta:has(.st:empty){display:none}
+.del{border:0;background:none;color:var(--mut);height:36px;border-radius:6px;font-size:18px;opacity:.6}
+.del:hover{color:var(--red);opacity:1}
+.vazio{color:var(--mut);font-size:13px;padding:4px 0 4px 38px}
+.tot{margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-variant-numeric:tabular-nums}
+.tot div span{display:block;font-size:13px;color:var(--mut)}
+.tot div b{font-weight:600;font-size:15px}
+.tot .bar{grid-column:1/-1;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.tot .fim{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
+.tot .fim span{font-size:14px;color:var(--ink);font-weight:600}
+.tot .fim .big{font-size:26px;color:var(--teal)}
+.tot .fim .big.neg{color:var(--red)}
+footer{padding:8px 0 32px;color:var(--mut);font-size:13px}
+.btn{border:1px solid var(--rule);background:var(--bg);border-radius:8px;min-height:40px;padding:0 12px;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d1416}
+details{margin-top:10px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;color:var(--ink)}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+#sync{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:9;max-width:calc(100% - 28px);font-size:14px}
+#toast.on{display:flex}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:34px}
+#login{display:none;max-width:420px;margin:40px auto;padding:24px;border-radius:14px;background:var(--soft);text-align:center}
+#login h2{font-size:26px;margin-bottom:8px}
+#login p{color:var(--mut);margin:0 0 16px}
+body.fora #login{display:block}body.fora main,body.fora .tabs,body.fora footer,body.fora .strip{display:none}
+#quem{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+#quem button{border:1px solid var(--rule);background:none;border-radius:8px;min-height:32px;padding:0 10px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Custos do mês</h1>
+      <div class="nav">
+        <button id="ant" aria-label="Mês anterior">‹</button>
+        <div id="mes">…</div>
+        <button id="prox" aria-label="Próximo mês">›</button>
+        <button id="hoje">Hoje</button>
+      </div>
+    </div>
+    <div class="strip">
+      <div><span>Entra</span><b id="sReceita">R$ 0,00</b></div>
+      <div><span>Já pago</span><b id="sPago">R$ 0,00</b></div>
+      <div><span>Falta pagar</span><b id="sFalta">R$ 0,00</b></div>
+      <div><span>Sobra no mês</span><b id="sSobra">R$ 0,00</b></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section id="login"><h2>Custos do mês</h2><p id="lmsg">Entre com sua conta Google para ver e editar os custos.</p><button class="btn pri" id="entrar">Entrar com Google</button></section>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="aviso"></div>
+  <main id="blocos"></main>
+  <footer>
+    <button class="btn" id="copiar">Copiar lançamentos do mês anterior</button>
+    <div id="sync">Conectando…</div>
+    <div id="quem"><span id="email"></span><button id="sair">Sair</button></div>
+    <details><summary>Como as datas de recebimento são calculadas</summary>
+    <p>O 5º dia útil pula fins de semana e feriados nacionais (Ano-Novo, Sexta-feira Santa, Tiradentes, Dia do Trabalho, Independência, Aparecida, Finados, Proclamação da República, Consciência Negra e Natal). O dia 20, se cair em fim de semana ou feriado, passa para o dia útil anterior. Carnaval e Corpus Christi são ponto facultativo e não entram.</p>
+    <label class="chk"><input type="checkbox" id="sabado"> Contar sábado como dia útil</label>
+    </details>
+    <details><summary>Importar dados</summary>
+    <p>Cole aqui o texto de importação e toque em Importar.</p>
+    <textarea id="imptxt" rows="4" style="width:100%;font:13px monospace;border:1px solid var(--rule);border-radius:8px;background:var(--field);color:var(--ink);padding:8px"></textarea>
+    <button class="btn" id="impbtn" style="margin-top:6px">Importar</button>
+    </details>
+  </footer>
+</div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tdes">Desfazer</button></div>
+
+<template id="tRow">
+  <div class="row">
+    <label class="ck" title="Pago"><input type="checkbox" class="pg" aria-label="Pago"></label>
+    <input class="f nome" placeholder="Descrição" aria-label="Descrição">
+    <input class="f valor" inputmode="decimal" placeholder="0,00" aria-label="Valor">
+    <button class="del" aria-label="Excluir">✕</button>
+    <div class="meta"><button class="pd" type="button">+ vencimento</button><input class="f vc" type="date" aria-label="Vencimento" title="Vencimento"><span class="st"></span></div>
+  </div>
+</template>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, onSnapshot, getDocs, getDoc, setDoc, updateDoc, deleteDoc} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {firebaseConfig} from './config.js';
+{
+const $ = s => document.querySelector(s);
+const BLOCOS = [
+  {id:'quinto', nome:'5º dia útil', sub:'Primeira quinzena'},
+  {id:'dia20', nome:'Dia 20', sub:'Segunda quinzena'}
+];
+const TIPOS = [
+  {id:'custo', nome:'Custos', add:'Adicionar custo'},
+  {id:'outro', nome:'Investimentos e outros', add:'Adicionar gasto'}
+];
+const brl = n => (n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num = n => (n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parse = s => { s = String(s||'').trim().replace(/[R$\s]/g,''); if(!s) return 0;
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  const n = parseFloat(s); return isFinite(n) ? Math.round(n*100)/100 : 0; };
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hojeStr = () => ymd(new Date());
+const dt = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const ddmm = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
+const mesKey = (y,m) => y+'-'+pad(m+1);
+const addMes = (k,n) => { const [y,m] = k.split('-').map(Number); const d = new Date(y,m-1+n,1); return mesKey(d.getFullYear(),d.getMonth()); };
+
+/* ---- datas de recebimento ---- */
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+const feriadoCache = {};
+function feriados(y){
+  if(feriadoCache[y]) return feriadoCache[y];
+  const s = new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>y+'-'+x));
+  const p = pascoa(y); p.setDate(p.getDate()-2); s.add(ymd(p));
+  return feriadoCache[y] = s;
+}
+const feriado = d => feriados(d.getFullYear()).has(ymd(d));
+function quintoUtil(k, sabado){
+  const [y,m] = k.split('-').map(Number); const d = new Date(y,m-1,1); let n = 0;
+  while(true){ const w = d.getDay(); if(w!==0 && (w!==6 || sabado) && !feriado(d)){ if(++n===5) return ymd(d); } d.setDate(d.getDate()+1); }
+}
+function dia20(k){
+  const [y,m] = k.split('-').map(Number); const d = new Date(y,m-1,20);
+  while(d.getDay()===0 || d.getDay()===6 || feriado(d)) d.setDate(d.getDate()-1);
+  return ymd(d);
+}
+const diaLongo = s => { const t = dt(s).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}); return t; };
+
+/* ---- estado ---- */
+let db = null, mes = mesKey(new Date().getFullYear(), new Date().getMonth());
+let itens = new Map(), meses = {}, cfg = {sabado:false}, unsubItens = null, carregado = false, focoPendente = null;
+const filas = new Map();
+function grava(path, fn){
+  const prev = filas.get(path) || Promise.resolve();
+  const p = prev.then(fn).then(()=>sync('Tudo salvo'), e=>{ sync('Não foi possível salvar: '+(e&&e.code||'erro')); });
+  filas.set(path, p); sync('Salvando…'); return p;
+}
+const sync = t => { $('#sync').textContent = t; };
+
+/* ---- montagem dos blocos ---- */
+const main = $('#blocos');
+const el = {};
+for(const b of BLOCOS){
+  const sec = document.createElement('section'); sec.className = 'bloco';
+  sec.innerHTML = `<div class="bh"><h2>${b.nome}</h2>
+      <div class="sal"><label for="sal-${b.id}">Salário</label><small class="salh"></small><input class="f valor" id="sal-${b.id}" inputmode="decimal" placeholder="0,00"></div></div>
+    <div class="rec">Recebe <b class="dia"></b></div>
+    ${TIPOS.map(t=>`<h3>${t.nome}<span class="tt t-${t.id}"></span><button class="add" data-tipo="${t.id}" aria-label="${t.add}" title="${t.add}">+</button></h3><div class="lista" data-tipo="${t.id}"></div>`).join('')}
+    <div class="tot">
+      <div><span>Valor real</span><b class="vr"></b></div>
+      <div><span>Saldo agora</span><b class="sa"></b></div>
+      <div><span>Já pago</span><b class="jp"></b></div>
+      <div><span>Falta pagar</span><b class="fp"></b></div>
+      <div class="bar" role="img"><i></i></div>
+      <div class="fim"><span>Sobra da quinzena</span><span class="big tr"></span></div>
+    </div>`;
+  main.appendChild(sec);
+  const e = el[b.id] = {sec, rows:new Map(), listas:{}, sal:sec.querySelector('.sal input')};
+  for(const t of TIPOS) e.listas[t.id] = sec.querySelector(`.lista[data-tipo="${t.id}"]`);
+  sec.querySelectorAll('.add').forEach(btn => btn.addEventListener('click', () => novo(b.id, btn.dataset.tipo)));
+  e.sal.addEventListener('change', () => {
+    const v = parse(e.sal.value); e.sal.value = v ? num(v) : '';
+    if(!db) return;
+    const atual = meses[mes] || {};
+    const sal = Object.assign({}, atual.sal || {}, {[b.id]: v});
+    grava('meses/'+mes, () => db.doc('meses/'+mes).set(Object.assign({}, atual, {sal})));
+    meses[mes] = Object.assign({}, atual, {sal}); calcula();
+  });
+}
+
+let aba = null;
+const tabsEl = $('#tabs');
+for(const b of BLOCOS){
+  const t = document.createElement('button'); t.setAttribute('role','tab'); t.dataset.b = b.id;
+  t.innerHTML = '<b></b><span></span>';
+  t.querySelector('b').textContent = b.nome;
+  t.addEventListener('click', () => { aba = b.id; mostraAba(); });
+  tabsEl.appendChild(t);
+}
+function mostraAba(){
+  if(!aba){ const hoje = hojeStr(); aba = (mes === hoje.slice(0,7) && hoje >= dia20(mes)) ? 'dia20' : 'quinto'; }
+  for(const t of tabsEl.children) t.setAttribute('aria-selected', String(t.dataset.b === aba));
+  for(const b of BLOCOS) el[b.id].sec.classList.toggle('ativo', b.id === aba);
+}
+
+function salario(bid){
+  let k = mes;
+  for(let i=0;i<36;i++){ const m = meses[k]; if(m && m.sal && typeof m.sal[bid]==='number') return {v:m.sal[bid], herdado:k!==mes}; k = addMes(k,-1); }
+  return {v:0, herdado:false};
+}
+
+function novo(bloco, tipo){
+  if(!db) return;
+  const ref = db.collection('itens').doc();
+  focoPendente = ref.id;
+  const doc = {mes, bloco, tipo, nome:'', valor:0, venc:'', pago:false, pagoEm:'', criado:Date.now()};
+  itens.set(ref.id, doc); render();
+  grava('itens/'+ref.id, () => ref.set(doc));
+}
+
+function linha(id){
+  const r = $('#tRow').content.firstElementChild.cloneNode(true);
+  r.dataset.id = id;
+  const q = s => r.querySelector(s);
+  q('.pg').addEventListener('change', ev => salva(id, {pago:ev.target.checked, pagoEm: ev.target.checked ? hojeStr() : ''}));
+  q('.nome').addEventListener('change', ev => salva(id, {nome:ev.target.value.trim()}));
+  q('.valor').addEventListener('change', ev => { const v = parse(ev.target.value); ev.target.value = v ? num(v) : ''; salva(id, {valor:v}); });
+  q('.vc').addEventListener('change', ev => salva(id, {venc:ev.target.value}));
+  q('.del').addEventListener('click', () => apaga(id));
+  q('.pd').addEventListener('click', () => { r.classList.remove('semdata'); const v = q('.vc'); v.focus(); try{ v.showPicker(); }catch(e){} });
+  q('.vc').addEventListener('blur', () => { if(!q('.vc').value) r.classList.add('semdata'); });
+  return r;
+}
+function salva(id, campos){
+  const d = itens.get(id); if(!d || !db) return;
+  const novo = Object.assign({}, d, campos); itens.set(id, novo); render();
+  grava('itens/'+id, () => db.doc('itens/'+id).update(campos));
+}
+let desfazer = null, tTimer = 0;
+function apaga(id){
+  const d = itens.get(id); if(!d || !db) return;
+  itens.delete(id); render();
+  grava('itens/'+id, () => db.doc('itens/'+id).delete());
+  desfazer = () => { itens.set(id, d); render(); grava('itens/'+id, () => db.doc('itens/'+id).set(d)); };
+  $('#tmsg').textContent = `“${d.nome || 'Lançamento'}” excluído`;
+  $('#toast').classList.add('on'); clearTimeout(tTimer);
+  tTimer = setTimeout(() => $('#toast').classList.remove('on'), 7000);
+}
+$('#tdes').addEventListener('click', () => { if(desfazer) desfazer(); desfazer = null; $('#toast').classList.remove('on'); });
+
+function status(d){
+  if(d.pago) return [d.pagoEm ? 'Pago em '+ddmm(d.pagoEm) : 'Pago', 'ok'];
+  if(!d.venc) return ['', ''];
+  const dias = Math.round((dt(d.venc) - dt(hojeStr()))/864e5);
+  if(dias < 0) return [`Vencido há ${-dias} dia${dias===-1?'':'s'} (${ddmm(d.venc)})`, 'venc'];
+  if(dias === 0) return ['Vence hoje', 'logo'];
+  if(dias <= 3) return [`Vence em ${dias} dia${dias===1?'':'s'}`, 'logo'];
+  return ['Vence '+ddmm(d.venc), ''];
+}
+
+function setVal(inp, v){ if(document.activeElement !== inp && inp.value !== v) inp.value = v; }
+
+function render(){
+  for(const b of BLOCOS){
+    const e = el[b.id];
+    for(const t of TIPOS){
+      const lista = e.listas[t.id];
+      const docs = [...itens].filter(([,d]) => d.bloco===b.id && d.tipo===t.id).sort((a,c)=>(a[1].criado||0)-(c[1].criado||0));
+      const vivos = new Set(docs.map(x=>x[0]));
+      for(const r of [...lista.children]) if(!vivos.has(r.dataset.id)) r.remove();
+      let prev = null;
+      for(const [id,d] of docs){
+        let r = e.rows.get(id);
+        if(!r || !lista.contains(r)){ r = r || linha(id); e.rows.set(id, r); }
+        const q = s => r.querySelector(s);
+        q('.pg').checked = !!d.pago;
+        setVal(q('.nome'), d.nome||'');
+        setVal(q('.valor'), d.valor ? num(d.valor) : '');
+        setVal(q('.vc'), d.venc||'');
+        const [txt, cls] = status(d); const st = q('.st'); st.textContent = txt; st.className = 'st '+cls;
+        r.classList.toggle('pago', !!d.pago);
+        if(document.activeElement !== q('.vc')) r.classList.toggle('semdata', !d.venc);
+        const lugar = prev ? prev.nextElementSibling : lista.firstElementChild;
+        if(lugar !== r) lista.insertBefore(r, lugar);
+        prev = r;
+      }
+      if(!docs.length && carregado){ if(!lista.querySelector('.vazio')){ const v=document.createElement('div'); v.className='vazio'; v.textContent='Nada lançado. Toque em + para adicionar.'; lista.appendChild(v);} }
+      else lista.querySelector('.vazio')?.remove();
+    }
+  }
+  if(focoPendente){ for(const b of BLOCOS){ const r = el[b.id].rows.get(focoPendente); if(r && r.isConnected){ r.querySelector('.nome').focus(); focoPendente = null; } } }
+  calcula();
+}
+
+function calcula(){
+  const curto = matchMedia('(max-width:480px)').matches;
+  const mm = dt(mes+'-01').toLocaleDateString('pt-BR',{month:curto?'short':'long'}).replace('.','') + ' ' + mes.slice(0,4);
+  $('#mes').textContent = mm[0].toUpperCase()+mm.slice(1);
+  const dias = {quinto: quintoUtil(mes, cfg.sabado), dia20: dia20(mes)};
+  let R=0, P=0, F=0, S=0;
+  for(const b of BLOCOS){
+    const e = el[b.id], s = salario(b.id);
+    e.sec.querySelector('.dia').textContent = diaLongo(dias[b.id]);
+    setVal(e.sal, s.v ? num(s.v) : '');
+    e.sec.querySelector('.salh').textContent = s.herdado ? 'igual ao mês anterior' : '';
+    const ds = [...itens.values()].filter(d => d.bloco===b.id);
+    const soma = f => ds.filter(f).reduce((a,d)=>a+(d.valor||0),0);
+    const custos = soma(d=>d.tipo==='custo'), outros = soma(d=>d.tipo==='outro');
+    const pago = soma(d=>d.pago), falta = custos+outros-pago;
+    e.sec.querySelector('.t-custo').textContent = brl(custos);
+    e.sec.querySelector('.t-outro').textContent = brl(outros);
+    e.sec.querySelector('.vr').textContent = brl(s.v - custos);
+    e.sec.querySelector('.jp').textContent = brl(pago);
+    e.sec.querySelector('.fp').textContent = brl(falta);
+    e.sec.querySelector('.sa').textContent = brl(s.v - pago);
+    const tr = e.sec.querySelector('.tr'); tr.textContent = brl(s.v - custos - outros); tr.classList.toggle('neg', s.v - custos - outros < 0);
+    const pct = custos+outros ? Math.round(pago/(custos+outros)*100) : 0;
+    const bar = e.sec.querySelector('.bar'); bar.firstElementChild.style.width = pct+'%'; bar.setAttribute('aria-label', pct+'% pago');
+    const tb = tabsEl.querySelector(`[data-b="${b.id}"] span`); if(tb) tb.textContent = ddmm(dias[b.id])+' · sobra '+brl(s.v - custos - outros);
+    R += s.v; P += pago; F += falta; S += s.v - custos - outros;
+  }
+  $('#sReceita').textContent = brl(R); $('#sPago').textContent = brl(P);
+  $('#sFalta').textContent = brl(F); $('#sSobra').textContent = brl(S);
+  $('#sabado').checked = !!cfg.sabado;
+}
+
+/* ---- navegação ---- */
+function irPara(k){
+  mes = k; itens = new Map(); carregado = false;
+  for(const b of BLOCOS){ for(const t of TIPOS) el[b.id].listas[t.id].replaceChildren(); el[b.id].rows.clear(); }
+  render(); assina();
+}
+$('#ant').addEventListener('click', () => irPara(addMes(mes,-1)));
+$('#prox').addEventListener('click', () => irPara(addMes(mes,1)));
+$('#hoje').addEventListener('click', () => irPara(mesKey(new Date().getFullYear(), new Date().getMonth())));
+document.addEventListener('keydown', ev => { if(ev.target.closest('input')) return; if(ev.key==='ArrowLeft') $('#ant').click(); if(ev.key==='ArrowRight') $('#prox').click(); });
+
+$('#sabado').addEventListener('change', ev => { if(!db) return; cfg = {sabado:ev.target.checked}; calcula(); grava('config/geral', () => db.doc('config/geral').set(cfg)); });
+
+/* ---- copiar do mês anterior ---- */
+async function copiar(){
+  if(!db || !carregado) return;
+  const ant = addMes(mes,-1);
+  const btn = $('#copiar'); btn.disabled = true; btn.textContent = 'Copiando…';
+  try{
+    const snap = await db.collection('itens').where('mes','==',ant).get();
+    const ja = new Set([...itens.values()].map(d => d.bloco+'|'+d.tipo+'|'+(d.nome||'').toLowerCase()+'|'+d.valor));
+    let n = 0;
+    for(const s of snap.docs){
+      const d = s.data(); const chave = d.bloco+'|'+d.tipo+'|'+(d.nome||'').toLowerCase()+'|'+d.valor;
+      if(ja.has(chave)) continue;
+      let venc = '';
+      if(d.venc){ const [y,m] = mes.split('-').map(Number); const ult = new Date(y,m,0).getDate(); venc = mes+'-'+pad(Math.min(Number(d.venc.slice(8,10)), ult)); }
+      const ref = db.collection('itens').doc();
+      const novo = {mes, bloco:d.bloco, tipo:d.tipo, nome:d.nome||'', valor:d.valor||0, venc, pago:false, pagoEm:'', criado:(d.criado||Date.now())+1};
+      itens.set(ref.id, novo); await ref.set(novo); n++;
+    }
+    render();
+    $('#tmsg').textContent = n ? `${n} lançamento${n>1?'s':''} copiado${n>1?'s':''}, todos como a pagar` : 'Nada novo para copiar';
+    desfazer = null; $('#tdes').style.display='none'; $('#toast').classList.add('on'); clearTimeout(tTimer);
+    tTimer = setTimeout(() => { $('#toast').classList.remove('on'); $('#tdes').style.display=''; }, 5000);
+    aviso();
+  }catch(e){ sync('Não foi possível copiar: '+(e&&e.code||'erro')); }
+  btn.disabled = false; btn.textContent = 'Copiar lançamentos do mês anterior';
+}
+$('#copiar').addEventListener('click', copiar);
+
+function aviso(){
+  const a = $('#aviso');
+  if(!db){ return; }
+  if(carregado && itens.size === 0){
+    a.textContent = 'Este mês ainda está vazio. ';
+    const b = document.createElement('button'); b.className = 'btn pri'; b.textContent = 'Copiar lançamentos do mês anterior'; b.addEventListener('click', copiar);
+    a.appendChild(b);
+    a.classList.add('on');
+  } else a.classList.remove('on');
+}
+
+/* ---- banco de dados ---- */
+let timer = 0;
+function assina(){
+  if(!db) return;
+  if(unsubItens) unsubItens();
+  clearTimeout(timer);
+  timer = setTimeout(() => sync('Não consegui buscar os dados ainda. Verifique a conexão.'), 10000);
+  const alvo = mes;
+  unsubItens = db.collection('itens').where('mes','==',alvo).onSnapshot(snap => {
+    if(alvo !== mes) return;
+    const m = new Map(); for(const d of snap.docs) m.set(d.id, d.data());
+    itens = m;
+    if(!snap.metadata.fromCache){ carregado = true; clearTimeout(timer); sync('Tudo salvo'); }
+    render(); aviso();
+  }, e => { clearTimeout(timer); semAcesso(e); });
+}
+
+async function importar(){
+  if(!db) return;
+  let SEED;
+  try{ SEED = JSON.parse($('#imptxt').value); }catch(e){ sync('Texto de importação inválido'); return; }
+  sync('Importando…');
+  try{
+    for(const [k,d] of Object.entries(SEED.meses||{})) await db.doc('meses/'+k).set(d);
+    for(const [id,d] of Object.entries(SEED.itens||{})) await db.doc('itens/'+id).set(d);
+    $('#imptxt').value = '';
+    sync('Tudo salvo');
+  }catch(e){ sync('Não foi possível importar: '+(e&&e.code||'erro')); }
+}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const fs = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+const wDoc = s => ({id:s.id, exists:s.exists(), data:()=>s.data(), metadata:s.metadata});
+const wQ = s => ({docs:s.docs.map(wDoc), size:s.size, empty:s.empty, metadata:s.metadata});
+const mkQ = q => ({
+  where:(f,o,v) => mkQ(query(q, where(f,o,v))),
+  get: async () => wQ(await getDocs(q)),
+  onSnapshot:(n,e) => onSnapshot(q, s => n(wQ(s)), e)
+});
+const mkR = r => ({id:r.id, set:d=>setDoc(r,d), update:d=>updateDoc(r,d), delete:()=>deleteDoc(r),
+  get: async () => wDoc(await getDoc(r)), onSnapshot:(n,e) => onSnapshot(r, s => n(wDoc(s)), e)});
+const fdb = {
+  collection: p => { const c = collection(fs, p); return Object.assign(mkQ(c), {doc: id => mkR(id ? doc(c, id) : doc(c))}); },
+  doc: p => mkR(doc(fs, p))
+};
+const semAcesso = e => {
+  if(e && e.code === 'permission-denied'){
+    document.body.classList.add('fora');
+    $('#lmsg').textContent = `A conta ${auth.currentUser?.email || ''} não tem acesso a estes dados. Entre com outra conta.`;
+    signOut(auth);
+  } else sync('Erro ao carregar: '+(e&&e.code||''));
+};
+let subs = [];
+$('#entrar').addEventListener('click', async () => {
+  const p = new GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+  try{ await signInWithPopup(auth, p); }
+  catch(e){ if(e && /popup|operation-not-supported/.test(e.code||'')) signInWithRedirect(auth, p); else $('#lmsg').textContent = 'Não foi possível entrar ('+(e&&e.code||'erro')+'). Tente de novo.'; }
+});
+$('#sair').addEventListener('click', () => signOut(auth));
+$('#impbtn').addEventListener('click', importar);
+onAuthStateChanged(auth, u => {
+  subs.forEach(f => f()); subs = []; if(unsubItens){ unsubItens(); unsubItens = null; }
+  if(!u){ db = null; document.body.classList.add('fora'); return; }
+  document.body.classList.remove('fora');
+  $('#email').textContent = 'Conectado como ' + u.email;
+  db = fdb;
+  subs.push(db.collection('meses').onSnapshot(s => { const o = {}; for(const d of s.docs) o[d.id] = d.data(); meses = o; calcula(); }, semAcesso));
+  subs.push(db.doc('config/geral').onSnapshot(s => { if(s.exists) cfg = Object.assign({sabado:false}, s.data()); calcula(); }, ()=>{}));
+  irPara(mes);
+});
+mostraAba();
+render();
+}
+</script>
+</body>
+</html>
